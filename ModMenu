@@ -1,0 +1,164 @@
+--// GUI Creation
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "RedPlayerModMenu"
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 300, 0, 400)
+Main.Position = UDim2.new(0.5, -150, 0.5, -200)
+Main.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Main.Active = true
+Main.Draggable = true
+
+--// Title
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, -30, 0, 30)
+Title.Position = UDim2.new(0, 0, 0, 0)
+Title.Text = "Red Player Mod Menu"
+Title.TextColor3 = Color3.fromRGB(255, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 20
+
+--// Close Button
+local Close = Instance.new("TextButton", Main)
+Close.Size = UDim2.new(0, 30, 0, 30)
+Close.Position = UDim2.new(1, -30, 0, 0)
+Close.Text = "X"
+Close.TextColor3 = Color3.fromRGB(255, 255, 255)
+Close.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+Close.Font = Enum.Font.SourceSansBold
+Close.TextSize = 20
+
+Close.MouseButton1Click:Connect(function()
+	Main.Visible = false
+end)
+
+--// ScrollFrame
+local Scroll = Instance.new("ScrollingFrame", Main)
+Scroll.Size = UDim2.new(1, 0, 1, -30)
+Scroll.Position = UDim2.new(0, 0, 0, 30)
+Scroll.CanvasSize = UDim2.new(0, 0, 0, 600)
+Scroll.ScrollBarThickness = 6
+Scroll.BackgroundTransparency = 1
+
+--// Utility function
+local function createButton(name, position, callback)
+	local btn = Instance.new("TextButton", Scroll)
+	btn.Size = UDim2.new(0.9, 0, 0, 40)
+	btn.Position = UDim2.new(0.05, 0, 0, position)
+	btn.Text = name
+	btn.Font = Enum.Font.SourceSansBold
+	btn.TextSize = 18
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+	btn.MouseButton1Click:Connect(callback)
+	return btn
+end
+
+--// SkyBlox Button
+createButton("SkyBlox", 0, function()
+	local sky = Instance.new("Sky", game.Lighting)
+	sky.Name = "SkyBloxSky"
+	sky.SkyboxBk = "http://www.roblox.com/asset/?id=159454299"
+	sky.SkyboxDn = "http://www.roblox.com/asset/?id=159454296"
+	sky.SkyboxFt = "http://www.roblox.com/asset/?id=159454293"
+	sky.SkyboxLf = "http://www.roblox.com/asset/?id=159454286"
+	sky.SkyboxRt = "http://www.roblox.com/asset/?id=159454300"
+	sky.SkyboxUp = "http://www.roblox.com/asset/?id=159454288"
+end)
+
+--// Red World Button
+createButton("Red World", 50, function()
+	local sky = Instance.new("Sky", game.Lighting)
+	sky.Name = "RedWorldSky"
+	sky.SkyboxBk = "rbxassetid://123628128"
+	sky.SkyboxDn = "rbxassetid://123628128"
+	sky.SkyboxFt = "rbxassetid://123628128"
+	sky.SkyboxLf = "rbxassetid://123628128"
+	sky.SkyboxRt = "rbxassetid://123628128"
+	sky.SkyboxUp = "rbxassetid://123628128"
+	game.Lighting.Ambient = Color3.fromRGB(255, 0, 0)
+end)
+
+--// Inf Jump
+createButton("Inf Jump", 100, function()
+	local infJumpEnabled = true
+	game:GetService("UserInputService").JumpRequest:Connect(function()
+		if infJumpEnabled and game.Players.LocalPlayer.Character then
+			game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+		end
+	end)
+end)
+
+--// Noclip
+createButton("Noclip", 150, function()
+	local noclip = true
+	game:GetService("RunService").Stepped:Connect(function()
+		if noclip then
+			for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+				if v:IsA("BasePart") then
+					v.CanCollide = false
+				end
+			end
+		end
+	end)
+end)
+
+--// ESP
+createButton("ESP", 200, function()
+	for _, player in pairs(game.Players:GetPlayers()) do
+		if player ~= game.Players.LocalPlayer then
+			local highlight = Instance.new("Highlight", player.Character)
+			highlight.FillColor = Color3.fromRGB(255, 0, 0)
+			highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+		end
+	end
+end)
+
+--// Freeze Players (ранее Kill Players)
+createButton("Freeze Players", 250, function()
+	for _, plr in pairs(game.Players:GetPlayers()) do
+		if plr ~= game.Players.LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+			plr.Character.HumanoidRootPart.Anchored = true
+		end
+	end
+end)
+
+--// Speed Slider
+local speedLabel = Instance.new("TextLabel", Scroll)
+speedLabel.Size = UDim2.new(0.9, 0, 0, 20)
+speedLabel.Position = UDim2.new(0.05, 0, 0, 300)
+speedLabel.Text = "Speed"
+speedLabel.TextColor3 = Color3.new(1, 1, 1)
+speedLabel.BackgroundTransparency = 1
+speedLabel.Font = Enum.Font.SourceSansBold
+speedLabel.TextSize = 18
+
+local speedSlider = Instance.new("TextButton", Scroll)
+speedSlider.Size = UDim2.new(0.9, 0, 0, 30)
+speedSlider.Position = UDim2.new(0.05, 0, 0, 325)
+speedSlider.Text = "Set Speed"
+speedSlider.Font = Enum.Font.SourceSans
+speedSlider.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+speedSlider.TextColor3 = Color3.new(1,1,1)
+speedSlider.MouseButton1Click:Connect(function()
+	game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 100
+end)
+
+--// TP to Player
+local tpTextBox = Instance.new("TextBox", Scroll)
+tpTextBox.Size = UDim2.new(0.9, 0, 0, 30)
+tpTextBox.Position = UDim2.new(0.05, 0, 0, 370)
+tpTextBox.PlaceholderText = "Enter player name"
+tpTextBox.Font = Enum.Font.SourceSans
+tpTextBox.TextSize = 18
+tpTextBox.TextColor3 = Color3.new(1, 1, 1)
+tpTextBox.BackgroundColor3 = Color3.fromRGB(50, 0, 0)
+
+local tpBtn = createButton("TP to Player", 410, function()
+	local name = tpTextBox.Text
+	local target = game.Players:FindFirstChild(name)
+	if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+		game.Players.LocalPlayer.Character:MoveTo(target.Character.HumanoidRootPart.Position + Vector3.new(0, 5, 0))
+	end
+end)
